@@ -1,0 +1,41 @@
+# Brain (LGG, Buda et al. 2019) dataset config.
+
+seed: 0
+
+data:
+  train_root: ./data/brain/train
+  val_root:   ./data/brain/val
+  test_root:  ./data/brain/test
+  image_size: 256
+  batch_size: 2
+  num_workers: 4
+  cache_in_memory: true
+  random_flip_h: true
+  random_flip_v: false
+  random_rotate_90: true
+  intensity_jitter: 0.1
+
+model:
+  in_channels: 1
+  base_channels: 32
+  num_actions: 2
+  fusion_channels: 128
+  head_hidden: 64
+  sam_reduction: 8
+  sam_downsample: 1
+
+trainer:
+  t_max: 10
+  gamma: 0.95
+  entropy_coef: 0.01
+  value_coef: 0.5
+  learning_rate: 1.0e-3
+  max_epochs: 200
+  lr_scheduler: step
+  lr_step_every: 25
+  lr_step_gamma: 0.9
+  reward_name: squared_error
+  use_amp: true
+  log_every: 50
+  eval_every: 5
+  save_dir: ./checkpoints/brain

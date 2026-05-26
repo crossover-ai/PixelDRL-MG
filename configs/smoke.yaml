@@ -1,0 +1,35 @@
+# Tiny config used by the smoke test. Synthetic data, small model, 2 epochs.
+
+seed: 0
+
+data:
+  synthetic: true
+  num_train: 16
+  num_val: 8
+  image_size: 64
+  batch_size: 2
+  num_workers: 0
+  cache_in_memory: true
+
+model:
+  in_channels: 1
+  base_channels: 16
+  num_actions: 2
+  fusion_channels: 32
+  head_hidden: 16
+  sam_reduction: 4
+  sam_downsample: 1
+
+trainer:
+  t_max: 4
+  gamma: 0.95
+  entropy_coef: 0.01
+  value_coef: 0.5
+  learning_rate: 1.0e-3
+  max_epochs: 2
+  lr_scheduler: none
+  reward_name: squared_error
+  use_amp: false
+  log_every: 5
+  eval_every: 1
+  save_dir: /tmp/pixeldrl_smoke_train

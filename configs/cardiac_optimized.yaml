@@ -1,0 +1,54 @@
+# Optimized config for the Cardiac dataset, demonstrating the algorithmic
+# improvements described in section 3 of the README:
+#
+#   1. Boundary-aware reward function (targets the BIoU metric directly).
+#   2. Generalized Advantage Estimation (GAE) with advantage normalization.
+#   3. Slightly higher entropy coefficient for better exploration.
+#   4. Mixed precision + persistent DataLoader workers + memory-efficient SAM
+#      for GPU efficiency.
+
+seed: 0
+
+data:
+  train_root: ./data/cardiac/train
+  val_root:   ./data/cardiac/val
+  test_root:  ./data/cardiac/test
+  image_size: 320
+  batch_size: 4              # bigger batch thanks to AMP + sam_downsample
+  num_workers: 8
+  cache_in_memory: true
+  random_flip_h: true
+  random_rotate_90: true
+  intensity_jitter: 0.1
+
+model:
+  in_channels: 1
+  base_channels: 32
+  num_actions: 2
+  fusion_channels: 128
+  head_hidden: 64
+  sam_reduction: 8
+  sam_downsample: 2
+
+trainer:
+  t_max: 10
+  gamma: 0.95
+  entropy_coef: 0.05         # higher than paper for more exploration early on
+  value_coef: 0.5
+  use_gae: true              # generalized advantage estimation
+  gae_lambda: 0.95
+  advantage_normalize: true  # zero-mean unit-std advantages, PPO-style
+  learning_rate: 1.0e-3
+  grad_clip_norm: 0.5        # tighter clip than the default 1.0
+  grad_accum_steps: 1
+  max_epochs: 200
+  lr_scheduler: cosine       # smoother decay than step
+  cosine_min_lr: 1.0e-6
+  reward_name: boundary_aware
+  reward_kwargs:
+    boundary_weight: 4.0
+    band_radius: 3
+  use_amp: true
+  log_every: 50
+  eval_every: 5
+  save_dir: ./checkpoints/cardiac_optimized

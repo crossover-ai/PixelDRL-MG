@@ -1,0 +1,9 @@
+torch>=2.0
+torchvision>=0.15
+numpy>=1.23
+scipy>=1.10
+pillow>=9.0
+pyyaml>=6.0
+tqdm>=4.65
+# Optional: nibabel only needed if you load NIfTI volumes directly.
+nibabel>=5.0

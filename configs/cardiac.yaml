@@ -1,0 +1,50 @@
+# Cardiac dataset config - reproduces the paper's reported settings as closely
+# as possible. The Cardiac dataset comes from MSD Task02 (Simpson et al., 2019);
+# follow the preprocessing in the paper (slice extraction, drop empty slices,
+# 70/10/20 split) and point the train/val/test roots at the resulting folders.
+
+seed: 0
+
+data:
+  train_root: ./data/cardiac/train
+  val_root:   ./data/cardiac/val
+  test_root:  ./data/cardiac/test
+  image_size: 320            # original Cardiac slice resolution
+  batch_size: 2              # paper uses 2 due to GPU memory
+  num_workers: 4
+  cache_in_memory: true      # ~1.3k slices fits comfortably in RAM
+  random_flip_h: true
+  random_flip_v: false
+  random_rotate_90: true
+  intensity_jitter: 0.1
+
+model:
+  in_channels: 1             # MRI is grayscale
+  base_channels: 32          # paper: "half the channel count" of VGG16
+  num_actions: 2             # {background, keep}
+  fusion_channels: 128
+  head_hidden: 64
+  sam_reduction: 8
+  sam_downsample: 2          # SAM downsampling: 1 = exact paper; 2 saves memory
+
+trainer:
+  t_max: 10                  # paper's episode length
+  gamma: 0.95                # paper's discount factor
+  entropy_coef: 0.01         # standard A3C value; the paper does not list one
+  value_coef: 0.5
+  use_gae: false             # paper uses plain n-step returns
+  gae_lambda: 0.95
+  advantage_normalize: false
+  learning_rate: 1.0e-3      # paper: 1e-3
+  weight_decay: 0.0
+  grad_clip_norm: 1.0
+  grad_accum_steps: 1
+  max_epochs: 200            # paper's max epochs
+  lr_scheduler: step
+  lr_step_every: 25          # paper drops LR by 0.9 every 25 epochs
+  lr_step_gamma: 0.9
+  reward_name: squared_error # paper's reward function (Eq. 12)
+  use_amp: true              # safe; halves memory and improves throughput
+  log_every: 50
+  eval_every: 5
+  save_dir: ./checkpoints/cardiac
